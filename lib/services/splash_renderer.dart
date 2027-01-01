@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
 
-import '../models/splash_format.dart';
+import '../models/canvas_format.dart';
 
 enum ExportType {
   png('png', 'PNG'),
@@ -25,17 +25,22 @@ class RenderRequest {
     required this.offsetY,
     required this.backgroundArgb,
     required this.type,
+    this.transparentBackground = false,
     this.tintArgb,
     this.jpegQuality = 95,
   });
 
   final img.Image source;
-  final SplashFormat format;
+  final CanvasFormat format;
   final double scale;
   final double offsetX;
   final double offsetY;
   final int backgroundArgb;
   final ExportType type;
+
+  /// Leave the background transparent (PNG with alpha) instead of filling
+  /// it with [backgroundArgb].
+  final bool transparentBackground;
 
   /// When set, every pixel of the image takes this colour and keeps its own
   /// transparency, like a monochrome icon tint.
@@ -44,30 +49,40 @@ class RenderRequest {
   final int jpegQuality;
 }
 
-/// Builds the output canvas: solid background, the scaled image composited
-/// at its offset from the centre, no alpha channel and no overlay.
+/// Builds the output canvas: the scaled image composited at its offset from
+/// the centre, never the overlay. The background is a solid colour with no
+/// alpha channel, or fully transparent when [RenderRequest.transparentBackground].
 img.Image renderSplash(RenderRequest r) {
-  final size = r.format.canvasSize;
-  final canvas = img.Image(width: size, height: size, numChannels: 3);
-  img.fill(
-    canvas,
-    color: img.ColorRgb8(
-      (r.backgroundArgb >> 16) & 0xFF,
-      (r.backgroundArgb >> 8) & 0xFF,
-      r.backgroundArgb & 0xFF,
-    ),
+  final canvasWidth = r.format.width;
+  final canvasHeight = r.format.height;
+  final transparent =
+      r.transparentBackground && r.format.allowsTransparentBackground;
+  final canvas = img.Image(
+    width: canvasWidth,
+    height: canvasHeight,
+    numChannels: transparent ? 4 : 3,
   );
+  if (!transparent) {
+    img.fill(
+      canvas,
+      color: img.ColorRgb8(
+        (r.backgroundArgb >> 16) & 0xFF,
+        (r.backgroundArgb >> 8) & 0xFF,
+        r.backgroundArgb & 0xFF,
+      ),
+    );
+  }
 
   final width = (r.source.width * r.scale).round();
   final height = (r.source.height * r.scale).round();
   if (width < 1 || height < 1) return canvas;
 
-  final left = (size / 2 + r.offsetX - width / 2).round();
-  final top = (size / 2 + r.offsetY - height / 2).round();
-  final x0 = left.clamp(0, size);
-  final y0 = top.clamp(0, size);
-  final x1 = (left + width).clamp(0, size);
-  final y1 = (top + height).clamp(0, size);
+  final left = (canvasWidth / 2 + r.offsetX - width / 2).round();
+  final top = (canvasHeight / 2 + r.offsetY - height / 2).round();
+  final x0 = left.clamp(0, canvasWidth);
+  final y0 = top.clamp(0, canvasHeight);
+  final x1 = (left + width).clamp(0, canvasWidth);
+  final y1 = (top + height).clamp(0, canvasHeight);
   if (x1 <= x0 || y1 <= y0) return canvas;
 
   final resized = resizePremultiplied(r.source, width, height);
@@ -84,6 +99,9 @@ img.Image renderSplash(RenderRequest r) {
     srcY: y0 - top,
     srcW: x1 - x0,
     srcH: y1 - y0,
+    // On an empty transparent canvas, copying the pixels as they are keeps
+    // the image's own transparency.
+    blend: transparent ? img.BlendMode.direct : img.BlendMode.alpha,
   );
   return canvas;
 }

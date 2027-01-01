@@ -1,3 +1,5 @@
+// Stays on flutter/material until flex_color_picker supports material_ui.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 

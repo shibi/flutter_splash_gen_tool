@@ -1,3 +1,5 @@
+// Stays on flutter/material until flex_color_picker supports material_ui.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -110,7 +112,7 @@ class PreviewCanvas extends StatelessWidget {
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
                                   border: Border.all(
-                                    color: Palette.plum,
+                                    color: Forge.teal,
                                     width: 1.5,
                                   ),
                                 ),
@@ -129,7 +131,7 @@ class PreviewCanvas extends StatelessWidget {
                                     CanvasFormat.squareGuideRadius * k,
                                   ),
                                   border: Border.all(
-                                    color: Palette.plum,
+                                    color: Forge.teal,
                                     width: 2,
                                   ),
                                 ),
@@ -145,7 +147,7 @@ class PreviewCanvas extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: Palette.coral,
+                                    color: Forge.amber,
                                     width: 2,
                                   ),
                                 ),
@@ -163,7 +165,7 @@ class PreviewCanvas extends StatelessWidget {
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
                                   border: Border.all(
-                                    color: Palette.coral,
+                                    color: Forge.amber,
                                     width: 2,
                                   ),
                                 ),

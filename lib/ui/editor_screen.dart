@@ -4,31 +4,63 @@ import 'package:provider/provider.dart';
 
 import '../models/canvas_format.dart';
 import '../models/editor_state.dart';
+import '../theme/app_theme.dart';
 import 'controls_panel.dart';
+import 'forge_widgets.dart';
 import 'preview_canvas.dart';
 import 'theme_toggle.dart';
 
 /// Editor page: preview on the left, controls on the right. Each page gets
-/// its own [EditorState] limited to [formats].
+/// its own [EditorState] limited to [formats], and wears its tool's
+/// [accent] colour.
 class EditorScreen extends StatelessWidget {
-  const EditorScreen({super.key, required this.title, required this.formats});
+  const EditorScreen({
+    super.key,
+    required this.title,
+    required this.formats,
+    this.accent = Forge.azure,
+    this.accentDark = Forge.azureBright,
+    this.soft = _azureSoft,
+    this.icon = Icons.auto_awesome,
+  });
 
   final String title;
   final List<CanvasFormat> formats;
+  final Color accent;
+  final Color accentDark;
+  final Color Function(ForgeColors) soft;
+  final IconData icon;
+
+  static Color _azureSoft(ForgeColors c) => c.azureSoft;
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => EditorState(formats: formats),
-      child: _EditorView(title: title),
+    final theme = Theme.of(context);
+    final dark = theme.brightness == Brightness.dark;
+    return Theme(
+      data: AppTheme.withAccent(
+        theme,
+        dark ? accentDark : accent,
+        soft(ForgeColors.of(context)),
+      ),
+      child: ChangeNotifierProvider(
+        create: (_) => EditorState(formats: formats),
+        child: _EditorView(title: title, icon: icon, tileColor: accent),
+      ),
     );
   }
 }
 
 class _EditorView extends StatelessWidget {
-  const _EditorView({required this.title});
+  const _EditorView({
+    required this.title,
+    required this.icon,
+    required this.tileColor,
+  });
 
   final String title;
+  final IconData icon;
+  final Color tileColor;
 
   @override
   Widget build(BuildContext context) {
@@ -62,14 +94,43 @@ class _EditorView extends StatelessWidget {
       onKeyEvent: onKey,
       child: Scaffold(
         appBar: AppBar(
-          title: Text(title),
-          actions: const [ThemeToggleButton(), SizedBox(width: 8)],
+          toolbarHeight: 68,
+          titleSpacing: 0,
+          title: Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: tileColor,
+                  borderRadius: BorderRadius.circular(Forge.tileRadius),
+                ),
+                child: Icon(icon, color: Colors.white, size: 20),
+              ),
+              const SizedBox(width: 12),
+              Flexible(child: Text(title, overflow: TextOverflow.ellipsis)),
+            ],
+          ),
+          actions: [
+            Consumer<EditorState>(
+              builder: (context, state, _) =>
+                  SpecChip('${state.format.label} px'),
+            ),
+            const SizedBox(width: 12),
+            const ThemeToggleButton(),
+            const SizedBox(width: 24),
+          ],
         ),
-        body: const Row(
+        body: Row(
           children: [
-            Expanded(child: PreviewCanvas()),
-            VerticalDivider(width: 1),
-            SizedBox(width: 340, child: ControlsPanel()),
+            const Expanded(child: PreviewCanvas()),
+            Material(
+              color: ForgeColors.of(context).panel,
+              shape: Border(
+                left: BorderSide(color: ForgeColors.of(context).lineSubtle),
+              ),
+              child: const SizedBox(width: 340, child: ControlsPanel()),
+            ),
           ],
         ),
       ),

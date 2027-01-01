@@ -110,7 +110,7 @@ class PreviewCanvas extends StatelessWidget {
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
                                   border: Border.all(
-                                    color: Palette.plum,
+                                    color: Forge.teal,
                                     width: 1.5,
                                   ),
                                 ),
@@ -129,7 +129,7 @@ class PreviewCanvas extends StatelessWidget {
                                     CanvasFormat.squareGuideRadius * k,
                                   ),
                                   border: Border.all(
-                                    color: Palette.plum,
+                                    color: Forge.teal,
                                     width: 2,
                                   ),
                                 ),
@@ -145,7 +145,7 @@ class PreviewCanvas extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: Palette.coral,
+                                    color: Forge.amber,
                                     width: 2,
                                   ),
                                 ),
@@ -163,7 +163,7 @@ class PreviewCanvas extends StatelessWidget {
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
                                   border: Border.all(
-                                    color: Palette.coral,
+                                    color: Forge.amber,
                                     width: 2,
                                   ),
                                 ),
